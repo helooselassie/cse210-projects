@@ -15,16 +15,25 @@ public class BreathingActivity : Activity
         DateTime endTime = DateTime.Now.AddSeconds(GetDuration());
         while (DateTime.Now < endTime)
         {
-            Console.Write("Breathe in...");
-            ShowCountDown(4);
-            Console.WriteLine();
-
-            Console.Write("Breathe out...");
-            ShowCountDown(6);
-            Console.WriteLine();
+            Breathe("Breathe in...", 4, endTime);
+            Breathe("Breathe out...", 6, endTime);
             Console.WriteLine();
         }
 
         DisplayEndingMessage();
+    }
+
+    // The countdown is cut short when fewer seconds are left than a full breath
+    private void Breathe(string message, int seconds, DateTime endTime)
+    {
+        int secondsLeft = GetSecondsLeft(endTime);
+        if (secondsLeft == 0)
+        {
+            return;
+        }
+
+        Console.Write(message);
+        ShowCountDown(Math.Min(seconds, secondsLeft));
+        Console.WriteLine();
     }
 }

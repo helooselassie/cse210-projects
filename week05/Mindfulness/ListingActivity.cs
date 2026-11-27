@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 
 public class ListingActivity : Activity
 {
@@ -31,23 +32,75 @@ public class ListingActivity : Activity
         ShowCountDown(5);
         Console.WriteLine();
 
-        int itemCount = 0;
         DateTime endTime = DateTime.Now.AddSeconds(GetDuration());
-
-        // ReadLine waits for Enter, so the last item can land a moment after time is up
-        while (DateTime.Now < endTime)
-        {
-            Console.Write("> ");
-            var item = Console.ReadLine();
-            if (!string.IsNullOrWhiteSpace(item))
-            {
-                itemCount++;
-            }
-        }
+        int itemCount = CollectItems(endTime);
 
         Console.WriteLine();
         Console.WriteLine($"You listed {itemCount} items!");
 
         DisplayEndingMessage();
+    }
+
+    // Reads keys one at a time instead of using ReadLine, because ReadLine
+    // would keep waiting for Enter after the time is up
+    private int CollectItems(DateTime endTime)
+    {
+        // Throw away anything typed during the countdown
+        while (Console.KeyAvailable)
+        {
+            Console.ReadKey(true);
+        }
+
+        int itemCount = 0;
+        string currentItem = "";
+        Console.Write("> ");
+
+        while (DateTime.Now < endTime)
+        {
+            if (!Console.KeyAvailable)
+            {
+                Thread.Sleep(50);
+                continue;
+            }
+
+            ConsoleKeyInfo key = Console.ReadKey(true);
+
+            if (key.Key == ConsoleKey.Enter)
+            {
+                Console.WriteLine();
+                if (!string.IsNullOrWhiteSpace(currentItem))
+                {
+                    itemCount++;
+                }
+                currentItem = "";
+
+                if (DateTime.Now < endTime)
+                {
+                    Console.Write("> ");
+                }
+            }
+            else if (key.Key == ConsoleKey.Backspace)
+            {
+                if (currentItem.Length > 0)
+                {
+                    currentItem = currentItem.Substring(0, currentItem.Length - 1);
+                    Console.Write("\b \b");
+                }
+            }
+            else if (!char.IsControl(key.KeyChar))
+            {
+                currentItem += key.KeyChar;
+                Console.Write(key.KeyChar);
+            }
+        }
+
+        // An item typed but not yet submitted when time ran out still counts
+        if (!string.IsNullOrWhiteSpace(currentItem))
+        {
+            itemCount++;
+            Console.WriteLine();
+        }
+
+        return itemCount;
     }
 }

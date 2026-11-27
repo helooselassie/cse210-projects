@@ -81,6 +81,13 @@ public class Activity
         }
     }
 
+    // Whole seconds left until endTime, never below zero
+    protected int GetSecondsLeft(DateTime endTime)
+    {
+        double secondsLeft = (endTime - DateTime.Now).TotalSeconds;
+        return Math.Max(0, (int)Math.Ceiling(secondsLeft));
+    }
+
     private int AskForDuration()
     {
         int seconds;

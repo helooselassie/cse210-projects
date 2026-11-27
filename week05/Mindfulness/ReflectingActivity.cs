@@ -52,7 +52,7 @@ public class ReflectingActivity : Activity
         while (DateTime.Now < endTime)
         {
             Console.Write($"> {_questionPicker.Next()} ");
-            ShowSpinner(10);
+            ShowSpinner(Math.Min(10, GetSecondsLeft(endTime)));
             Console.WriteLine();
         }
 
